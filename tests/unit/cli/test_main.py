@@ -167,6 +167,23 @@ class BanditCLIMainTests(testtools.TestCase):
             ),
         )
 
+    def test_log_option_source_boolean_ini_values(self):
+        option_name = "do not skip lines with # nosec"
+        for value in ("false", "no", "0", "off", "FALSE", " No "):
+            self.assertIs(
+                False,
+                bandit._log_option_source(
+                    False, False, value, option_name
+                ),
+            )
+        for value in ("true", "yes", "1", "on", "TRUE"):
+            self.assertIs(
+                True,
+                bandit._log_option_source(
+                    False, False, value, option_name
+                ),
+            )
+
     def test_log_option_source_no_values(self):
         # Test that None is returned when no command argument or ini value are
         # provided

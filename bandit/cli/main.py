@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Bandit is a tool designed to find common security issues in Python code."""
 import argparse
+import configparser
 import fnmatch
 import logging
 import os
@@ -83,6 +84,16 @@ def _init_extensions():
 
 def _log_option_source(default_val, arg_val, ini_val, option_name):
     """It's useful to show the source of each option."""
+    if isinstance(default_val, bool) and isinstance(ini_val, str):
+        normalized = ini_val.strip().lower()
+        if normalized in configparser.ConfigParser.BOOLEAN_STATES:
+            ini_val = configparser.ConfigParser.BOOLEAN_STATES[normalized]
+        else:
+            LOG.warning(
+                "Invalid boolean value %r for %s in ini file",
+                ini_val,
+                option_name,
+            )
     # When default value is not defined, arg_val and ini_val is deterministic
     if default_val is None:
         if arg_val:
